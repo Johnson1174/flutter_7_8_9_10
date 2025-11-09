@@ -2,25 +2,25 @@ import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../models/word.dart';
 
-class EditWordScreen extends StatefulWidget {
-  const EditWordScreen({super.key});
+class EditLectureScreen extends StatefulWidget {
+  const EditLectureScreen({super.key});
 
   @override
-  State<EditWordScreen> createState() => _EditWordScreenState();
+  State<EditLectureScreen> createState() => _EditLectureScreenState();
 }
 
-class _EditWordScreenState extends State<EditWordScreen> {
+class _EditLectureScreenState extends State<EditLectureScreen> {
   final FirestoreService _firestoreService = FirestoreService();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit Words - Alfa'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('Edit Lectures'),
+        backgroundColor: const Color(0xFF2196F3),
       ),
-      body: StreamBuilder<List<Word>>(
-        stream: _firestoreService.getWords(),
+      body: StreamBuilder<List<Lecture>>(
+        stream: _firestoreService.getLectures(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -28,18 +28,19 @@ class _EditWordScreenState extends State<EditWordScreen> {
           if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
-          final words = snapshot.data ?? [];
-          if (words.isEmpty) {
-            return const Center(child: Text('No words to edit'));
+          final lectures = snapshot.data ?? [];
+          if (lectures.isEmpty) {
+            return const Center(child: Text('No lectures to edit'));
           }
           return ListView.builder(
-            itemCount: words.length,
+            itemCount: lectures.length,
             itemBuilder: (context, index) {
-              final word = words[index];
+              final lecture = lectures[index];
               return ListTile(
-                title: Text(word.word),
-                subtitle: Text(word.meaning),
-                onTap: () => _showEditDialog(word),
+                leading: const Icon(Icons.school, color: Colors.blueAccent),
+                title: Text(lecture.subject),
+                subtitle: Text('Time: ${lecture.time}'),
+                onTap: () => _showEditDialog(lecture),
               );
             },
           );
@@ -48,17 +49,16 @@ class _EditWordScreenState extends State<EditWordScreen> {
     );
   }
 
-  void _showEditDialog(Word word) {
-    final TextEditingController _meaningController = TextEditingController(text: word.meaning);
+  void _showEditDialog(Lecture lecture) {
+    final TextEditingController _timeController = TextEditingController(text: lecture.time);
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Edit Meaning for "${word.word}"'),
+        title: Text('Edit Time for "${lecture.subject}"'),
         content: TextField(
-          controller: _meaningController,
-          decoration: const InputDecoration(labelText: 'New Meaning'),
-          maxLines: 3,
+          controller: _timeController,
+          decoration: const InputDecoration(labelText: 'New Time'),
         ),
         actions: [
           TextButton(
@@ -68,14 +68,14 @@ class _EditWordScreenState extends State<EditWordScreen> {
           TextButton(
             onPressed: () async {
               try {
-                await _firestoreService.updateWord(word.id, _meaningController.text);
+                await _firestoreService.updateLecture(lecture.id, _timeController.text);
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Word updated successfully!')),
+                  const SnackBar(content: Text('Lecture updated successfully!')),
                 );
               } catch (e) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error updating word: $e')),
+                  SnackBar(content: Text('Error updating lecture: $e')),
                 );
               }
             },

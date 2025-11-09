@@ -6,43 +6,43 @@ class FirestoreService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // Collection references
-  CollectionReference get _wordsCollection => _firestore.collection('dictionary_words');
+  CollectionReference get _lecturesCollection => _firestore.collection('lectures');
   CollectionReference get _usersCollection => _firestore.collection('users');
 
-  // Add a new word
-  Future<void> addWord(String word, String meaning) async {
-    await _wordsCollection.add({
-      'word': word,
-      'meaning': meaning,
+  // Add a new lecture
+  Future<void> addLecture(String subject, String time) async {
+    await _lecturesCollection.add({
+      'subject': subject,
+      'time': time,
       'timestamp': FieldValue.serverTimestamp(),
-      'brand': 'Alfa',
+      'day': 'Monday',
     });
   }
 
-  // Get all words as stream
-  Stream<List<Word>> getWords() {
-    return _wordsCollection.snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) => Word.fromMap(doc.data() as Map<String, dynamic>, doc.id)).toList();
+  // Get all lectures as stream
+  Stream<List<Lecture>> getLectures() {
+    return _lecturesCollection.snapshots().map((snapshot) {
+      return snapshot.docs.map((doc) => Lecture.fromMap(doc.data() as Map<String, dynamic>, doc.id)).toList();
     });
   }
 
-  // Search words by query
-  Stream<List<Word>> searchWords(String query) {
+  // Search lectures by query
+  Stream<List<Lecture>> searchLectures(String query) {
     if (query.isEmpty) {
-      return getWords();
+      return getLectures();
     }
-    return _wordsCollection
-        .where('word', isGreaterThanOrEqualTo: query)
-        .where('word', isLessThan: query + 'z')
+    return _lecturesCollection
+        .where('subject', isGreaterThanOrEqualTo: query)
+        .where('subject', isLessThan: query + 'z')
         .snapshots()
         .map((snapshot) {
-          return snapshot.docs.map((doc) => Word.fromMap(doc.data() as Map<String, dynamic>, doc.id)).toList();
+          return snapshot.docs.map((doc) => Lecture.fromMap(doc.data() as Map<String, dynamic>, doc.id)).toList();
         });
   }
 
-  // Update word meaning
-  Future<void> updateWord(String id, String newMeaning) async {
-    await _wordsCollection.doc(id).update({'meaning': newMeaning});
+  // Update lecture time
+  Future<void> updateLecture(String id, String newTime) async {
+    await _lecturesCollection.doc(id).update({'time': newTime});
   }
 
   // Get user by email and password

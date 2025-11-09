@@ -1,31 +1,31 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 
-class AddWordScreen extends StatefulWidget {
-  const AddWordScreen({super.key});
+class AddLectureScreen extends StatefulWidget {
+  const AddLectureScreen({super.key});
 
   @override
-  State<AddWordScreen> createState() => _AddWordScreenState();
+  State<AddLectureScreen> createState() => _AddLectureScreenState();
 }
 
-class _AddWordScreenState extends State<AddWordScreen> {
+class _AddLectureScreenState extends State<AddLectureScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _wordController = TextEditingController();
-  final _meaningController = TextEditingController();
+  final _subjectController = TextEditingController();
+  final _timeController = TextEditingController();
   final FirestoreService _firestoreService = FirestoreService();
 
-  Future<void> _addWord() async {
+  Future<void> _addLecture() async {
     if (_formKey.currentState!.validate()) {
       try {
-        await _firestoreService.addWord(_wordController.text, _meaningController.text);
+        await _firestoreService.addLecture(_subjectController.text, _timeController.text);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Word added successfully!')),
+          const SnackBar(content: Text('Lecture added successfully!')),
         );
-        _wordController.clear();
-        _meaningController.clear();
+        _subjectController.clear();
+        _timeController.clear();
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error adding word: $e')),
+          SnackBar(content: Text('Error adding lecture: $e')),
         );
       }
     }
@@ -35,8 +35,8 @@ class _AddWordScreenState extends State<AddWordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Word - Alfa'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('Add Lecture'),
+        backgroundColor: const Color(0xFF2196F3),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -45,37 +45,36 @@ class _AddWordScreenState extends State<AddWordScreen> {
           child: Column(
             children: [
               TextFormField(
-                controller: _wordController,
+                controller: _subjectController,
                 decoration: const InputDecoration(
-                  labelText: 'Word',
+                  labelText: 'Subject',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter a word';
+                    return 'Please enter a subject';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: _meaningController,
+                controller: _timeController,
                 decoration: const InputDecoration(
-                  labelText: 'Meaning',
+                  labelText: 'Time',
                   border: OutlineInputBorder(),
                 ),
-                maxLines: 3,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter the meaning';
+                    return 'Please enter the time';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: _addWord,
-                child: const Text('Add Word'),
+                onPressed: _addLecture,
+                child: const Text('Add Lecture'),
               ),
             ],
           ),

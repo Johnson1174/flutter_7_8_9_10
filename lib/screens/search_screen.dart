@@ -17,8 +17,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Search Words - Alfa'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('Search Lectures'),
+        backgroundColor: const Color(0xFF2196F3),
       ),
       body: Column(
         children: [
@@ -27,7 +27,7 @@ class _SearchScreenState extends State<SearchScreen> {
             child: TextField(
               controller: _searchController,
               decoration: const InputDecoration(
-                labelText: 'Search for a word',
+                labelText: 'Search for a lecture',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -37,8 +37,8 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           Expanded(
-            child: StreamBuilder<List<Word>>(
-              stream: _firestoreService.searchWords(_searchController.text),
+            child: StreamBuilder<List<Lecture>>(
+              stream: _firestoreService.searchLectures(_searchController.text),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -46,17 +46,18 @@ class _SearchScreenState extends State<SearchScreen> {
                 if (snapshot.hasError) {
                   return Center(child: Text('Error: ${snapshot.error}'));
                 }
-                final words = snapshot.data ?? [];
-                if (words.isEmpty) {
-                  return const Center(child: Text('No words found'));
+                final lectures = snapshot.data ?? [];
+                if (lectures.isEmpty) {
+                  return const Center(child: Text('No lectures found'));
                 }
                 return ListView.builder(
-                  itemCount: words.length,
+                  itemCount: lectures.length,
                   itemBuilder: (context, index) {
-                    final word = words[index];
+                    final lecture = lectures[index];
                     return ListTile(
-                      title: Text(word.word),
-                      subtitle: Text(word.meaning),
+                      leading: const Icon(Icons.school, color: Colors.blueAccent),
+                      title: Text(lecture.subject),
+                      subtitle: Text('Time: ${lecture.time}'),
                     );
                   },
                 );

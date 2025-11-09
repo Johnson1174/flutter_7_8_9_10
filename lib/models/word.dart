@@ -1,36 +1,36 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class Word {
+class Lecture {
   final String id;
-  final String word;
-  final String meaning;
+  final String subject;
+  final String time;
   final DateTime timestamp;
-  final String brand;
+  final String day;
 
-  Word({
+  Lecture({
     required this.id,
-    required this.word,
-    required this.meaning,
+    required this.subject,
+    required this.time,
     required this.timestamp,
-    required this.brand,
+    required this.day,
   });
 
-  factory Word.fromMap(Map<String, dynamic> map, String id) {
-    return Word(
+  factory Lecture.fromMap(Map<String, dynamic> map, String id) {
+    return Lecture(
       id: id,
-      word: map['word'] ?? '',
-      meaning: map['meaning'] ?? '',
+      subject: map['subject'] ?? '',
+      time: map['time'] ?? '',
       timestamp: (map['timestamp'] as Timestamp).toDate(),
-      brand: map['brand'] ?? '',
+      day: map['day'] ?? '',
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'word': word,
-      'meaning': meaning,
+      'subject': subject,
+      'time': time,
       'timestamp': timestamp,
-      'brand': brand,
+      'day': day,
     };
   }
 }
